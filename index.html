@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kahkaha Konağı</title>
+  <style>
+    body {
+      margin:0;
+      font-family: Arial;
+      background:#0b0b0b;
+      color:white;
+      text-align:center;
+    }
+    .box {
+      max-width:600px;
+      margin:40px auto;
+      padding:20px;
+      background:#111;
+      border-radius:15px;
+    }
+    button {
+      width:100%;
+      padding:12px;
+      margin-top:10px;
+      border:none;
+      border-radius:10px;
+      background:#ff4d4d;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h1 id="title">Kahkaha Konağı</h1>
+  <p id="text"></p>
+  <div id="choices"></div>
+</div>
+
+<script>
+const state = {
+  fear:20,
+  brave:60,
+  inventory:[]
+};
+
+const titleEl = document.getElementById("title");
+const textEl = document.getElementById("text");
+const choicesEl = document.getElementById("choices");
+
+function addItem(item){
+  if(!state.inventory.includes(item)){
+    state.inventory.push(item);
+  }
+}
+
+function render(scene){
+  titleEl.textContent = scene.title;
+  textEl.textContent = scene.text;
+  choicesEl.innerHTML = "";
+
+  scene.choices.forEach(c=>{
+    const btn = document.createElement("button");
+    btn.textContent = c.text;
+    btn.onclick = ()=>{
+      if(c.effect) c.effect();
+      render(scenes[c.next]);
+    };
+    choicesEl.appendChild(btn);
+  });
+}
+
+const scenes = {
+
+start:{
+  title:"Giriş",
+  text:"Konağa girdin...",
+  choices:[
+    {text:"Mutfağa git", next:"kitchen"},
+    {text:"Aynaya git", next:"mirror"},
+    {text:"Bodruma in", next:"basement"}
+  ]
+},
+
+kitchen:{
+  title:"Mutfak",
+  text:"Garip bir tost var.",
+  choices:[
+    {
+      text:"Tostu al",
+      effect:()=>addItem("Tost"),
+      next:"start"
+    }
+  ]
+},
+
+mirror:{
+  title:"Ayna",
+  text:"Yansıman sana baktı.",
+  choices:[
+    {
+      text:"Anahtarı al",
+      effect:()=>addItem("Anahtar"),
+      next:"start"
+    }
+  ]
+},
+
+basement:{
+  title:"Bodrum",
+  text:"Gramofon var...",
+  choices:[
+    {
+      text:"Sandığı aç",
+      effect:()=>addItem("El Feneri"),
+      next:"basementBox"
+    },
+    {
+      text:"Gramofonu çalıştır",
+      next:"basementMusic"
+    }
+  ]
+},
+
+basementBox:{
+  title:"Sandık",
+  text:"İçinden el feneri çıktı.",
+  choices:[
+    {text:"Devam et", next:"basementMusic"}
+  ]
+},
+
+basementMusic:{
+  title:"Müzik",
+  text:"Gölge hareket etti...",
+  choices:[
+    {text:"Fener yak", next:"endSafe"},
+    {text:"Hiçbir şey yapma", next:"endWeird"}
+  ]
+},
+
+endSafe:{
+  title:"İyi Son",
+  text:"Kaçtın.",
+  choices:[
+    {text:"Tekrar oyna", next:"start"}
+  ]
+},
+
+endWeird:{
+  title:"Garip Son",
+  text:"Hiçbir şey yapmadan kazandın.",
+  choices:[
+    {text:"Tekrar oyna", next:"start"}
+  ]
+}
+
+};
+
+render(scenes.start);
+</script>
+
+</body>
+</html>
